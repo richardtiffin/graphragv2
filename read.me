@@ -1,0 +1,22 @@
+Systemd file (/etc/systemd/system/openhermes.service)
+
+[Unit]
+Description=Local OpenHermes LLM API
+After=network.target
+
+[Service]
+Type=simple
+User=rich
+WorkingDirectory=/home/rich/code/graphrag
+Environment="PATH=/home/rich/llm-env/bin:/usr/bin:/bin"
+ExecStart=/home/rich/llm-env/bin/uvicorn llm_api:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+
+Tests:
+ curl http://localhost:8000/v1/chat/completions -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"Hello, are you running?"}]}'
+ curl http://localhost:8000/v1/embeddings -H "Content-Type: application/json" -d '{"input":"Hello world"}'
