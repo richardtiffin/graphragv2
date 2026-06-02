@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from llama_cpp import Llama
 from loguru import logger
+from sentence_transformers import SentenceTransformer
 
 app = FastAPI(title="Local OpenHermes API")
 
@@ -9,11 +10,18 @@ app = FastAPI(title="Local OpenHermes API")
 model_path = "/home/rich/models/openhermes-2.5-mistral-7b.Q4_K_M.gguf"
 
 logger.info(f"Loading chat model from {model_path}...")
-chat_llm = Llama(model_path=model_path)  # for chat
+chat_llm = Llama(
+    model_path=model_path,
+    n_ctx=4096,
+    n_gpu_layers=20
+)
 logger.info("Chat model loaded successfully!")
 
 logger.info(f"Loading embedding model from {model_path}...")
-embed_llm = Llama(model_path=model_path, embedding=True)  # for embeddings
+embed_llm = SentenceTransformer(
+    "BAAI/bge-small-en-v1.5",
+    device="cuda"
+)
 logger.info("Embedding model loaded successfully!")
 
 # ----- Chat endpoint -----
@@ -44,7 +52,7 @@ class EmbeddingRequest(BaseModel):
 
 @app.post("/v1/embeddings")
 def embedding(req: EmbeddingRequest):
-    emb = embed_llm.embed(req.input)  # embedding-safe
+    emb = embed_llm.encode(req.input, normalize_embeddings=True).tolist()
     return {
         "data": [{"embedding": emb, "index": 0}],
         "model": req.model,

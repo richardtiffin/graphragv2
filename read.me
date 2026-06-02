@@ -1,20 +1,24 @@
 Systemd file (/etc/systemd/system/openhermes.service)
 
 [Unit]
-Description=Local OpenHermes LLM API
+Description=OpenHermes FastAPI Service
 After=network.target
 
 [Service]
-Type=simple
 User=rich
-WorkingDirectory=/home/rich/code/graphrag
-Environment="PATH=/home/rich/llm-env/bin:/usr/bin:/bin"
-ExecStart=/home/rich/llm-env/bin/uvicorn llm_api:app --host 0.0.0.0 --port 8000
-Restart=on-failure
+WorkingDirectory=/home/rich/code/openAImimic
+
+# Activate conda env python directly (IMPORTANT)
+ExecStart=/home/rich/miniconda3/envs/openaimimic/bin/uvicorn llm_api:app --host 0.0.0.0 --port 8000
+
+Restart=always
 RestartSec=5
+
+Environment=PYTHONUNBUFFERED=1
 
 [Install]
 WantedBy=multi-user.target
+
 
 
 Tests:
